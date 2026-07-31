@@ -6,9 +6,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Nutrition">
-    <meta name="theme-color" content="#0F172A">
+    <meta name="theme-color" content="#000000">
     
-    <title>Nutrition - 영양 관리 V3.2</title>
+    <title>Nutrition - 영양 관리 V3.3</title>
     
     <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%233B82F6' width='180' height='180'/><text x='50%' y='50%' font-size='80' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>N</text></svg>">
     
@@ -25,15 +25,15 @@
 
         :root {
             --primary: #3B82F6;
-            --primary-dark: #1E40AF;
-            --primary-light: #DBEAFE;
-            --surface-0: #0F172A;
-            --surface-1: #1E293B;
-            --surface-2: #334155;
-            --text-primary: #F1F5F9;
-            --text-secondary: #CBD5E1;
-            --text-muted: #94A3B8;
-            --border-color: #475569;
+            --primary-dark: #2563EB;
+            --primary-light: #60A5FA;
+            --surface-0: #000000;
+            --surface-1: #0F0F0F;
+            --surface-2: #1A1A1A;
+            --text-primary: #FFFFFF;
+            --text-secondary: #E0E0E0;
+            --text-muted: #A0A0A0;
+            --border-color: #2A2A2A;
             --success: #10B981;
             --warning: #F59E0B;
             --danger: #EF4444;
@@ -43,17 +43,6 @@
             --safe-bottom: max(1rem, env(safe-area-inset-bottom));
             --safe-left: max(1rem, env(safe-area-inset-left));
             --safe-right: max(1rem, env(safe-area-inset-right));
-        }
-
-        html[data-theme="light"] {
-            --surface-0: #FFFFFF;
-            --surface-1: #F8FAFC;
-            --surface-2: #E2E8F0;
-            --text-primary: #0F172A;
-            --text-secondary: #475569;
-            --text-muted: #94A3B8;
-            --border-color: #CBD5E1;
-            --primary-light: #EFF6FF;
         }
 
         body {
@@ -120,7 +109,7 @@
             height: 44px;
             border-radius: 10px;
             border: none;
-            background: var(--surface-1);
+            background: var(--surface-2);
             color: var(--text-primary);
             cursor: pointer;
             display: flex;
@@ -134,7 +123,7 @@
         }
 
         .icon-btn:active {
-            background: var(--surface-2);
+            background: var(--border-color);
             transform: scale(0.92);
         }
 
@@ -142,7 +131,7 @@
             flex: 1;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 16px 20px;
+            padding: 16px 12px;
             display: none;
             -webkit-overflow-scrolling: touch;
             padding-bottom: calc(var(--safe-bottom) + 80px);
@@ -186,7 +175,7 @@
             height: 60px;
             border: none;
             background: transparent;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             cursor: pointer;
             border-radius: 0;
             font-size: 10px;
@@ -230,7 +219,7 @@
         }
 
         .card {
-            background: var(--surface-1);
+            background: var(--surface-2);
             border: 0.5px solid var(--border-color);
             border-radius: var(--radius);
             padding: 20px;
@@ -238,8 +227,12 @@
             transition: all 150ms ease-out;
         }
 
+        #calendar-view .card {
+            padding: 12px;
+        }
+
         .card:active {
-            background: var(--surface-2);
+            background: var(--border-color);
         }
 
         .dashboard-header {
@@ -250,8 +243,8 @@
         }
 
         .big-stat {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.05) 100%);
-            border: 1px solid rgba(59, 130, 246, 0.2);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
             border-radius: var(--radius);
             padding: 24px 16px;
             text-align: center;
@@ -286,7 +279,7 @@
         }
 
         .macro-card {
-            background: var(--surface-1);
+            background: var(--surface-2);
             border: 0.5px solid var(--border-color);
             border-radius: 12px;
             padding: 14px 12px;
@@ -323,7 +316,7 @@
         .progress-bar {
             width: 100%;
             height: 3px;
-            background: var(--surface-2);
+            background: var(--border-color);
             border-radius: 2px;
             overflow: hidden;
             margin: 6px 0;
@@ -354,7 +347,7 @@
         }
 
         .meal-item {
-            background: var(--surface-2);
+            background: var(--surface-1);
             border-radius: 10px;
             padding: 12px;
             margin-bottom: 8px;
@@ -383,7 +376,7 @@
 
         .meal-detail {
             font-size: 12px;
-            color: var(--text-secondary);
+            color: var(--text-muted);
         }
 
         .meal-cal {
@@ -404,7 +397,7 @@
             height: 36px;
             border-radius: 8px;
             border: none;
-            background: var(--surface-1);
+            background: var(--surface-2);
             color: var(--text-secondary);
             cursor: pointer;
             font-size: 16px;
@@ -452,11 +445,11 @@
         .form-input:focus, .form-select:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
 
         .form-select {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23CBD5E1' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23E0E0E0' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 12px center;
             padding-right: 36px;
@@ -502,6 +495,7 @@
             background: var(--surface-2);
             color: var(--text-primary);
             width: 100%;
+            border: 0.5px solid var(--border-color);
         }
 
         .button-secondary:active {
@@ -545,7 +539,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0, 0, 0, 0.8);
             z-index: 2000;
             padding: 0;
             padding-bottom: var(--safe-bottom);
@@ -578,6 +572,7 @@
             animation: slideUp 300ms ease-out;
             padding-left: calc(20px + var(--safe-left));
             padding-right: calc(20px + var(--safe-right));
+            border-top: 0.5px solid var(--border-color);
         }
 
         @keyframes slideUp {
@@ -620,9 +615,11 @@
         .calendar-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
+            gap: 2px;
             margin: 20px 0;
-            overflow: hidden;
+            overflow: visible;
+            width: 100%;
+            max-width: 100%;
         }
 
         .calendar-day {
@@ -631,16 +628,18 @@
             align-items: center;
             justify-content: center;
             border-radius: 10px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             cursor: pointer;
             background: var(--surface-2);
             color: var(--text-secondary);
             transition: all 150ms ease-out;
-            min-height: 44px;
+            min-height: 40px;
             flex-direction: column;
             position: relative;
             will-change: transform, background-color;
+            border: 0.5px solid var(--border-color);
+            padding: 2px;
         }
 
         .calendar-day:active {
@@ -650,6 +649,13 @@
         .calendar-day.today {
             background: var(--primary);
             color: white;
+            border-color: var(--primary);
+        }
+
+        .calendar-day.selected {
+            background: rgba(59, 130, 246, 0.6);
+            color: white;
+            border-color: var(--primary);
         }
 
         .calendar-day.has-data {
@@ -662,13 +668,13 @@
         }
 
         .calendar-daynum {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
         }
 
         .calendar-dot {
-            font-size: 8px;
-            margin-top: 2px;
+            font-size: 6px;
+            margin-top: 1px;
         }
 
         .circular-progress {
@@ -726,7 +732,7 @@
             position: relative;
             height: 300px;
             margin: 20px 0;
-            background: var(--surface-1);
+            background: var(--surface-2);
             border: 0.5px solid var(--border-color);
             border-radius: var(--radius);
             padding: 20px;
@@ -746,7 +752,7 @@
             padding: 10px;
             border: none;
             background: transparent;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             cursor: pointer;
             border-radius: 8px;
             font-size: 13px;
@@ -768,7 +774,7 @@
         }
 
         .stat-card {
-            background: var(--surface-1);
+            background: var(--surface-2);
             border: 0.5px solid var(--border-color);
             border-radius: 12px;
             padding: 16px;
@@ -798,6 +804,10 @@
             min-height: 44px;
         }
 
+        .toggle-label {
+            color: var(--text-secondary);
+        }
+
         .switch {
             position: relative;
             width: 51px;
@@ -806,12 +816,13 @@
             border-radius: 15px;
             cursor: pointer;
             transition: background 200ms;
-            border: none;
+            border: 0.5px solid var(--border-color);
             padding: 0;
         }
 
         .switch.active {
             background: var(--primary);
+            border-color: var(--primary);
         }
 
         .switch-dot {
@@ -823,7 +834,7 @@
             background: white;
             border-radius: 13px;
             transition: left 200ms;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         }
 
         .switch.active .switch-dot {
@@ -851,7 +862,7 @@
         .week-day-bar {
             flex: 1;
             height: 4px;
-            background: var(--surface-2);
+            background: var(--border-color);
             border-radius: 2px;
             overflow: hidden;
             margin: 0 12px;
@@ -865,7 +876,7 @@
 
         .week-day-cal {
             font-size: 12px;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             min-width: 50px;
             text-align: right;
         }
@@ -885,7 +896,8 @@
         .macro-stat {
             text-align: center;
             padding: 12px;
-            background: var(--surface-2);
+            background: var(--surface-1);
+            border: 0.5px solid var(--border-color);
             border-radius: 10px;
         }
 
@@ -1197,15 +1209,6 @@
             </div>
 
             <div class="card">
-                <div class="toggle">
-                    <span class="toggle-label">다크 모드</span>
-                    <button class="switch active" id="theme-switch">
-                        <div class="switch-dot"></div>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card">
                 <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px;">데이터</h3>
                 
                 <div class="form-group">
@@ -1352,7 +1355,6 @@
             init() {
                 this.loadData();
                 this.setupEventListeners();
-                this.setupTheme();
                 this.updateDate();
                 this.render();
             }
@@ -1389,8 +1391,7 @@
 
                 document.getElementById('save-goals-btn').addEventListener('click', () => this.saveGoals());
                 document.getElementById('save-user-btn').addEventListener('click', () => this.saveUser());
-                document.getElementById('theme-toggle').addEventListener('click', () => this.toggleTheme());
-                document.getElementById('theme-switch').addEventListener('click', () => this.toggleTheme());
+                document.getElementById('theme-toggle').addEventListener('click', () => alert('블랙 테마로 통일되어 있습니다'));
                 document.getElementById('backup-btn').addEventListener('click', () => this.backup());
                 document.getElementById('restore-btn').addEventListener('click', () => {
                     document.getElementById('restore-file').click();
@@ -1430,32 +1431,6 @@
                 document.getElementById('add-food-modal').addEventListener('click', (e) => {
                     if (e.target.id === 'add-food-modal') this.closeAddFoodModal();
                 });
-            }
-
-            setupTheme() {
-                const isDark = localStorage.getItem('theme') !== 'light';
-                if (!isDark) {
-                    document.documentElement.setAttribute('data-theme', 'light');
-                    document.getElementById('theme-switch').classList.remove('active');
-                    document.getElementById('theme-toggle').textContent = '☀️';
-                } else {
-                    document.getElementById('theme-toggle').textContent = '🌙';
-                }
-            }
-
-            toggleTheme() {
-                const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-                if (isDark) {
-                    document.documentElement.setAttribute('data-theme', 'light');
-                    localStorage.setItem('theme', 'light');
-                    document.getElementById('theme-toggle').textContent = '☀️';
-                    document.getElementById('theme-switch').classList.remove('active');
-                } else {
-                    document.documentElement.removeAttribute('data-theme');
-                    localStorage.setItem('theme', 'dark');
-                    document.getElementById('theme-toggle').textContent = '🌙';
-                    document.getElementById('theme-switch').classList.add('active');
-                }
             }
 
             switchView(viewId) {
@@ -1678,7 +1653,7 @@
                         datasets: [{
                             data: [macros.carbs, macros.protein, macros.fat],
                             backgroundColor: ['#3B82F6', '#10B981', '#F59E0B'],
-                            borderColor: '#1E293B',
+                            borderColor: '#0F0F0F',
                             borderWidth: 2
                         }]
                     },
@@ -1689,7 +1664,7 @@
                             legend: {
                                 position: 'bottom',
                                 labels: {
-                                    color: '#CBD5E1',
+                                    color: '#E0E0E0',
                                     font: {
                                         size: 12
                                     }
@@ -1765,11 +1740,11 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                ticks: { color: '#CBD5E1' },
-                                grid: { color: 'rgba(71, 85, 105, 0.2)' }
+                                ticks: { color: '#E0E0E0' },
+                                grid: { color: 'rgba(42, 42, 42, 0.3)' }
                             },
                             x: {
-                                ticks: { color: '#CBD5E1' },
+                                ticks: { color: '#E0E0E0' },
                                 grid: { display: false }
                             }
                         }
@@ -1845,11 +1820,11 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                ticks: { color: '#CBD5E1' },
-                                grid: { color: 'rgba(71, 85, 105, 0.2)' }
+                                ticks: { color: '#E0E0E0' },
+                                grid: { color: 'rgba(42, 42, 42, 0.3)' }
                             },
                             x: {
-                                ticks: { color: '#CBD5E1' },
+                                ticks: { color: '#E0E0E0' },
                                 grid: { display: false }
                             }
                         }
@@ -1896,7 +1871,7 @@
                     if (hasMeals && !isToday) classStr += ' has-data';
 
                     html += `
-                        <div class="${classStr}" onclick="app.selectCalendarDate('${dateStr}')">
+                        <div class="${classStr}" data-date="${dateStr}">
                             <div class="calendar-daynum">${day}</div>
                             ${hasMeals ? '<div class="calendar-dot">●</div>' : ''}
                         </div>
@@ -1905,11 +1880,30 @@
 
                 document.getElementById('calendar-grid').innerHTML = html;
 
+                // 이벤트 리스너 추가
+                document.querySelectorAll('.calendar-day:not(.other-month)').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        const dateStr = e.currentTarget.dataset.date;
+                        this.selectCalendarDate(dateStr);
+                    });
+                });
+
                 const todayStr = today;
                 this.selectCalendarDate(todayStr);
             }
 
             selectCalendarDate(dateStr) {
+                // 이전 선택 날짜 클래스 제거
+                document.querySelectorAll('.calendar-day.selected').forEach(el => {
+                    el.classList.remove('selected');
+                });
+
+                // 새로 선택한 날짜에 클래스 추가
+                const selectedEl = document.querySelector(`[data-date="${dateStr}"]`);
+                if (selectedEl) {
+                    selectedEl.classList.add('selected');
+                }
+
                 const meals = this.getMealsForDate(dateStr);
                 const macros = this.calculateMacros(meals);
                 const date = new Date(dateStr);
@@ -2047,15 +2041,15 @@
                             y: {
                                 beginAtZero: true,
                                 ticks: {
-                                    color: '#CBD5E1'
+                                    color: '#E0E0E0'
                                 },
                                 grid: {
-                                    color: 'rgba(71, 85, 105, 0.2)'
+                                    color: 'rgba(42, 42, 42, 0.3)'
                                 }
                             },
                             x: {
                                 ticks: {
-                                    color: '#CBD5E1'
+                                    color: '#E0E0E0'
                                 },
                                 grid: {
                                     display: false
@@ -2162,15 +2156,15 @@
                             y: {
                                 beginAtZero: false,
                                 ticks: {
-                                    color: '#CBD5E1'
+                                    color: '#E0E0E0'
                                 },
                                 grid: {
-                                    color: 'rgba(71, 85, 105, 0.2)'
+                                    color: 'rgba(42, 42, 42, 0.3)'
                                 }
                             },
                             x: {
                                 ticks: {
-                                    color: '#CBD5E1'
+                                    color: '#E0E0E0'
                                 },
                                 grid: {
                                     display: false
