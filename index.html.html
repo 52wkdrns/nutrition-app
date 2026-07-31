@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Nutrition">
+    <meta name="theme-color" content="#0F172A">
+    
+    <title>Nutrition - 영양 관리 V3.1</title>
+    
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%233B82F6' width='180' height='180'/><text x='50%' y='50%' font-size='80' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>N</text></svg>">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #1E40AF;
+            --primary-light: #DBEAFE;
+            --surface-0: #0F172A;
+            --surface-1: #1E293B;
+            --surface-2: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --border-color: #475569;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --radius: 16px;
+            --duration: 200ms;
+            --safe-top: max(1rem, env(safe-area-inset-top));
+            --safe-bottom: max(1rem, env(safe-area-inset-bottom));
+            --safe-left: max(1rem, env(safe-area-inset-left));
+            --safe-right: max(1rem, env(safe-area-inset-right));
+        }
+
+        html[data-theme="light"] {
+            --surface-0: #FFFFFF;
+            --surface-1: #F8FAFC;
+            --surface-2: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --border-color: #CBD5E1;
+            --primary-light: #EFF6FF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: var(--surface-0);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            -webkit-font-smoothing: antialiased;
+            -webkit-backface-visibility: hidden;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface-0);
+            padding-top: var(--safe-top);
+            padding-left: var(--safe-left);
+            padding-right: var(--safe-right);
+        }
+
+        .app-header {
+            padding: 12px 20px;
+            border-bottom: 0.5px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .app-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin: 0;
+            will-change: transform;
+        }
+
+        .app-header-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .app-header-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: none;
+            background: var(--surface-1);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 150ms ease-out;
+            will-change: transform, background-color;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .icon-btn:active {
+            background: var(--surface-2);
+            transform: scale(0.92);
+        }
+
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 16px 20px;
+            display: none;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: calc(var(--safe-bottom) + 80px);
+            will-change: scroll-position;
+        }
+
+        .app-content.active {
+            display: block;
+        }
+
+        .app-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .app-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .app-content::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .app-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            padding-bottom: var(--safe-bottom);
+            background: var(--surface-1);
+            border-top: 0.5px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            flex: 1;
+            height: 60px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 0;
+            font-size: 10px;
+            font-weight: 600;
+            transition: color 150ms ease-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            position: relative;
+            min-width: 44px;
+            min-height: 44px;
+            will-change: color;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.92);
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            line-height: 1;
+            overflow: visible;
+        }
+
+        .nav-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 2px;
+            display: none;
+        }
+
+        .nav-btn.active .nav-dot {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface-1);
+            border: 0.5px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 12px;
+            transition: all 150ms ease-out;
+        }
+
+        .card:active {
+            background: var(--surface-2);
+        }
+
+        .dashboard-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .big-stat {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: var(--radius);
+            padding: 24px 16px;
+            text-align: center;
+        }
+
+        .big-stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+
+        .big-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .big-stat-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .macro-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .macro-card {
+            background: var(--surface-1);
+            border: 0.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .macro-value {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 8px 0 4px;
+            color: var(--primary);
+            word-break: break-word;
+        }
+
+        .macro-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .macro-percentage {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: var(--surface-2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 6px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.warning {
+            background: var(--warning);
+        }
+
+        .progress-fill.danger {
+            background: var(--danger);
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin: 20px 0 12px 0;
+        }
+
+        .meal-item {
+            background: var(--surface-2);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 44px;
+            transition: all 150ms ease-out;
+        }
+
+        .meal-item:active {
+            opacity: 0.8;
+        }
+
+        .meal-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .meal-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .meal-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .meal-cal {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 16px;
+            margin: 0 12px;
+            flex-shrink: 0;
+        }
+
+        .meal-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .small-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            background: var(--surface-1);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 150ms ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            min-width: 44px;
+            will-change: transform, background-color;
+        }
+
+        .small-btn:active {
+            background: var(--primary);
+            color: white;
+            transform: scale(0.92);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 0.5px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--surface-1);
+            color: var(--text-primary);
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 150ms ease-out;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23CBD5E1' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease-out;
+            letter-spacing: -0.3px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            will-change: transform, background-color;
+        }
+
+        .button:active {
+            transform: scale(0.97);
+        }
+
+        .button-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .button-primary:active {
+            background: var(--primary-dark);
+        }
+
+        .button-secondary {
+            background: var(--surface-2);
+            color: var(--text-primary);
+            width: 100%;
+        }
+
+        .button-secondary:active {
+            background: var(--border-color);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-hint {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            padding: 0;
+            padding-bottom: var(--safe-bottom);
+            justify-content: flex-end;
+            align-items: flex-end;
+            animation: fadeIn 200ms;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--surface-1);
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px;
+            animation: slideUp 300ms ease-out;
+            padding-left: calc(20px + var(--safe-left));
+            padding-right: calc(20px + var(--safe-right));
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            margin: 12px auto 20px;
+        }
+
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .modal-close:active {
+            transform: scale(0.95);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            transition: all 150ms ease-out;
+            min-height: 44px;
+            flex-direction: column;
+            position: relative;
+            will-change: transform, background-color;
+        }
+
+        .calendar-day:active {
+            transform: scale(0.92);
+        }
+
+        .calendar-day.today {
+            background: var(--primary);
+            color: white;
+        }
+
+        .calendar-day.has-data {
+            border: 2px solid var(--primary);
+        }
+
+        .calendar-daynum {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .calendar-dot {
+            font-size: 8px;
+            margin-top: 2px;
+        }
+
+        .circular-progress {
+            width: 160px;
+            height: 160px;
+            margin: 20px auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .circular-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--surface-2);
+            position: absolute;
+        }
+
+        .circular-fill {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0deg, var(--primary) var(--angle), var(--surface-2) var(--angle));
+            position: absolute;
+        }
+
+        .circular-inner {
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            background: var(--surface-1);
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .circular-value {
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .circular-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+            background: var(--surface-1);
+            border: 0.5px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .tab-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: var(--surface-2);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 150ms ease-out;
+            min-height: 44px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--surface-1);
+            border: 0.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 8px 0 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            min-height: 44px;
+        }
+
+        .switch {
+            position: relative;
+            width: 51px;
+            height: 31px;
+            background: var(--surface-2);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 200ms;
+            border: none;
+            padding: 0;
+        }
+
+        .switch.active {
+            background: var(--primary);
+        }
+
+        .switch-dot {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 27px;
+            height: 27px;
+            background: white;
+            border-radius: 13px;
+            transition: left 200ms;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .switch.active .switch-dot {
+            left: 22px;
+        }
+
+        .week-day {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 0.5px solid var(--border-color);
+        }
+
+        .week-day:last-child {
+            border-bottom: none;
+        }
+
+        .week-day-name {
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 60px;
+        }
+
+        .week-day-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--surface-2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0 12px;
+        }
+
+        .week-day-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .week-day-cal {
+            font-size: 12px;
+            color: var(--text-secondary);
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .prev-next-btn {
+            min-width: 44px;
+            min-height: 44px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <div>
+                <h1>Nutrition</h1>
+                <p class="app-header-subtitle" id="today-date"></p>
+            </div>
+            <div class="app-header-controls">
+                <button class="icon-btn" id="theme-toggle" title="테마">🌙</button>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div class="app-content active" id="dashboard-view">
+            <div class="dashboard-header">
+                <div class="big-stat">
+                    <div class="big-stat-label">오늘</div>
+                    <div class="big-stat-value" id="today-calories">0</div>
+                    <div class="big-stat-sub" id="today-goal">/ 2,000 kcal</div>
+                </div>
+                <div class="big-stat">
+                    <div class="big-stat-label">남은</div>
+                    <div class="big-stat-value" id="today-remaining-cal">2000</div>
+                    <div class="big-stat-sub">kcal</div>
+                </div>
+            </div>
+
+            <div class="macro-grid">
+                <div class="macro-card">
+                    <div class="macro-label">탄수</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="carb-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="macro-value" id="carb-value">0g</div>
+                    <div class="macro-percentage" id="carb-percent">0%</div>
+                </div>
+
+                <div class="macro-card">
+                    <div class="macro-label">단백</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="protein-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="macro-value" id="protein-value">0g</div>
+                    <div class="macro-percentage" id="protein-percent">0%</div>
+                </div>
+
+                <div class="macro-card">
+                    <div class="macro-label">지방</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="fat-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="macro-value" id="fat-value">0g</div>
+                    <div class="macro-percentage" id="fat-percent">0%</div>
+                </div>
+
+                <div class="macro-card">
+                    <div class="macro-label">칼로리</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="cal-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="macro-value" id="cal-value">0%</div>
+                    <div class="macro-percentage" id="cal-value-text">0</div>
+                </div>
+            </div>
+
+            <div class="section-title">오늘의 식단</div>
+            <div id="meals-container"></div>
+
+            <div style="margin-top: 20px; margin-bottom: 20px;">
+                <button class="button button-primary" id="add-food-btn">+ 음식 추가</button>
+            </div>
+        </div>
+
+        <!-- Goals View -->
+        <div class="app-content" id="goals-view">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 20px;">목표 달성률</h2>
+
+            <div class="tab-group">
+                <button class="tab-btn active" onclick="app.switchGoalsTab('today')">오늘</button>
+                <button class="tab-btn" onclick="app.switchGoalsTab('week')">이번 주</button>
+                <button class="tab-btn" onclick="app.switchGoalsTab('month')">이번 달</button>
+            </div>
+
+            <div id="goals-today-content">
+                <div class="card">
+                    <div class="section-title">칼로리</div>
+                    <div class="circular-progress">
+                        <div class="circular-fill" id="cal-circle-fill" style="--angle: 0deg;"></div>
+                        <div class="circular-inner">
+                            <div class="circular-value" id="cal-circle-value">0%</div>
+                            <div class="circular-label">목표 달성</div>
+                        </div>
+                    </div>
+                    <div id="goals-today-text"></div>
+                </div>
+
+                <div class="card">
+                    <div class="section-title">매크로 분석</div>
+                    <div class="chart-container">
+                        <canvas id="macroChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="section-title">세부 목표</div>
+                    <div id="goals-macros"></div>
+                </div>
+            </div>
+
+            <div id="goals-week-content" style="display: none;">
+                <div class="card">
+                    <div class="section-title">주간 칼로리</div>
+                    <div class="chart-container">
+                        <canvas id="weekCaloriesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="section-title">일일 목표 달성</div>
+                    <div id="weekly-report"></div>
+                </div>
+            </div>
+
+            <div id="goals-month-content" style="display: none;">
+                <div class="card">
+                    <div class="section-title">월간 통계</div>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">평균 칼로리</div>
+                            <div class="stat-value" id="monthly-avg-cal">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">최고 칼로리</div>
+                            <div class="stat-value" id="monthly-max-cal">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">기록 일수</div>
+                            <div class="stat-value" id="monthly-days">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">목표 달성 일수</div>
+                            <div class="stat-value" id="monthly-achieved">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="app-content" id="calendar-view">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 20px;">달력</h2>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <button class="small-btn prev-next-btn" id="prev-month">◀</button>
+                    <div style="font-weight: 600; font-size: 16px;" id="calendar-month-title"></div>
+                    <button class="small-btn prev-next-btn" id="next-month">▶</button>
+                </div>
+
+                <div class="calendar-grid" id="calendar-grid"></div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 0.5px solid var(--border-color);">
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">⭕ 오늘 | ◈ 기록있음</div>
+                </div>
+            </div>
+
+            <div id="calendar-meals-container"></div>
+        </div>
+
+        <!-- Statistics View -->
+        <div class="app-content" id="stats-view">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 20px;">통계</h2>
+
+            <div class="card">
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <button class="button button-secondary" id="stats-7d" style="background: var(--primary); color: white;">7일</button>
+                    <button class="button button-secondary" id="stats-30d">30일</button>
+                </div>
+
+                <div class="section-title">칼로리 추이</div>
+                <div class="chart-container">
+                    <canvas id="caloriesChart"></canvas>
+                </div>
+
+                <div class="section-title">매크로 분석</div>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">평균 칼로리</div>
+                        <div class="stat-value" id="avg-calories">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">평균 단백질</div>
+                        <div class="stat-value" id="avg-protein">0g</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">평균 탄수</div>
+                        <div class="stat-value" id="avg-carbs">0g</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">평균 지방</div>
+                        <div class="stat-value" id="avg-fat">0g</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weight View -->
+        <div class="app-content" id="weight-view">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 20px;">체중</h2>
+
+            <div class="card">
+                <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px;">체중 기록</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">날짜</label>
+                    <input type="date" id="weight-date" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">체중 (kg)</label>
+                    <input type="number" id="weight-value" class="form-input" step="0.1" placeholder="72.5">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">메모</label>
+                    <input type="text" id="weight-memo" class="form-input" placeholder="메모를 입력하세요">
+                </div>
+
+                <button class="button button-primary" id="save-weight-btn">저장</button>
+            </div>
+
+            <div class="section-title">체중 추이</div>
+            <div class="chart-container">
+                <canvas id="weightChart"></canvas>
+            </div>
+
+            <div class="section-title">최근 기록</div>
+            <div id="weights-container"></div>
+        </div>
+
+        <!-- Settings View -->
+        <div class="app-content" id="settings-view">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 20px;">설정</h2>
+
+            <div class="card">
+                <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px;">사용자 정보</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">이름</label>
+                    <input type="text" id="user-name" class="form-input" placeholder="이름을 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">키 (cm)</label>
+                    <input type="number" id="user-height" class="form-input" placeholder="168">
+                </div>
+
+                <button class="button button-primary" id="save-user-btn">저장</button>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px;">목표 영양가 (일일)</h3>
+                
+                <div class="form-group">
+                    <label class="form-label">목표 칼로리 (kcal)</label>
+                    <input type="number" id="goal-calories" class="form-input" value="2000">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">탄수화물 (g)</label>
+                        <input type="number" id="goal-carbs" class="form-input" value="225">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">단백질 (g)</label>
+                        <input type="number" id="goal-protein" class="form-input" value="140">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">지방 (g)</label>
+                    <input type="number" id="goal-fat" class="form-input" value="60">
+                </div>
+
+                <button class="button button-primary" id="save-goals-btn">저장</button>
+            </div>
+
+            <div class="card">
+                <div class="toggle">
+                    <span class="toggle-label">다크 모드</span>
+                    <button class="switch active" id="theme-switch">
+                        <div class="switch-dot"></div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px;">데이터</h3>
+                
+                <div class="form-group">
+                    <button class="button button-secondary" id="backup-btn">JSON 백업</button>
+                </div>
+
+                <div class="form-group">
+                    <button class="button button-secondary" id="restore-btn">JSON 복원</button>
+                    <input type="file" id="restore-file" accept=".json" style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <button class="button button-secondary" id="csv-export-btn">CSV 내보내기</button>
+                </div>
+
+                <div class="form-group">
+                    <button class="button button-secondary" id="reset-btn">모든 데이터 삭제</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="app-nav">
+            <button class="nav-btn active" data-view="dashboard-view">
+                <span class="nav-icon">📊</span>
+                <span>대시보드</span>
+                <div class="nav-dot"></div>
+            </button>
+            <button class="nav-btn" data-view="goals-view">
+                <span class="nav-icon">🎯</span>
+                <span>목표</span>
+                <div class="nav-dot"></div>
+            </button>
+            <button class="nav-btn" data-view="calendar-view">
+                <span class="nav-icon">📅</span>
+                <span>달력</span>
+                <div class="nav-dot"></div>
+            </button>
+            <button class="nav-btn" data-view="stats-view">
+                <span class="nav-icon">📈</span>
+                <span>통계</span>
+                <div class="nav-dot"></div>
+            </button>
+            <button class="nav-btn" data-view="weight-view">
+                <span class="nav-icon">⚖️</span>
+                <span>체중</span>
+                <div class="nav-dot"></div>
+            </button>
+            <button class="nav-btn" data-view="settings-view">
+                <span class="nav-icon">⚙️</span>
+                <span>설정</span>
+                <div class="nav-dot"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Add Food Modal -->
+    <div class="modal" id="add-food-modal">
+        <div class="modal-content">
+            <div class="modal-handle"></div>
+            <h2 style="font-size: 22px; font-weight: 700; margin-bottom: 20px;">음식 추가</h2>
+
+            <div class="form-group">
+                <label class="form-label">음식명</label>
+                <input type="text" id="food-name" class="form-input" placeholder="예: 닭가슴살">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">칼로리</label>
+                    <input type="number" id="food-calories" class="form-input" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">섭취량 (g)</label>
+                    <input type="number" id="food-amount" class="form-input" value="100">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">탄수화물 (g)</label>
+                    <input type="number" id="food-carbs" class="form-input" placeholder="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">단백질 (g)</label>
+                    <input type="number" id="food-protein" class="form-input" placeholder="0" step="0.1">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">지방 (g)</label>
+                <input type="number" id="food-fat" class="form-input" placeholder="0" step="0.1">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">식사 시간</label>
+                <select id="food-meal-type" class="form-select">
+                    <option value="breakfast">아침</option>
+                    <option value="lunch" selected>점심</option>
+                    <option value="dinner">저녁</option>
+                    <option value="snack">간식</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">메모</label>
+                <input type="text" id="food-memo" class="form-input" placeholder="메모를 입력하세요">
+            </div>
+
+            <div class="button-group">
+                <button class="button button-secondary" id="cancel-btn">취소</button>
+                <button class="button button-primary" id="save-food-btn">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <script>
+        class NutritionApp {
+            constructor() {
+                this.data = {
+                    user: {
+                        name: '',
+                        height: '',
+                    },
+                    goals: {
+                        calories: 2000,
+                        carbs: 225,
+                        protein: 140,
+                        fat: 60,
+                    },
+                    meals: [],
+                    weights: [],
+                };
+                this.currentView = 'dashboard-view';
+                this.chartInstances = {};
+                this.statsDays = 7;
+                this.currentCalendarDate = new Date();
+                this.currentGoalsTab = 'today';
+                this.init();
+            }
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                this.setupTheme();
+                this.updateDate();
+                this.render();
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('nutrition-data');
+                if (saved) {
+                    this.data = { ...this.data, ...JSON.parse(saved) };
+                }
+            }
+
+            saveData() {
+                localStorage.setItem('nutrition-data', JSON.stringify(this.data));
+            }
+
+            // 정확한 로컬 날짜 문자열 생성 (시간대 버그 수정)
+            getLocalDateString(date = new Date()) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            setupEventListeners() {
+                // Navigation
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const view = e.currentTarget.dataset.view;
+                        this.switchView(view);
+                    });
+                });
+
+                // Add Food
+                document.getElementById('add-food-btn').addEventListener('click', () => this.openAddFoodModal());
+                document.getElementById('cancel-btn').addEventListener('click', () => this.closeAddFoodModal());
+                document.getElementById('save-food-btn').addEventListener('click', () => this.addFood());
+
+                // Settings
+                document.getElementById('save-goals-btn').addEventListener('click', () => this.saveGoals());
+                document.getElementById('save-user-btn').addEventListener('click', () => this.saveUser());
+                document.getElementById('theme-toggle').addEventListener('click', () => this.toggleTheme());
+                document.getElementById('theme-switch').addEventListener('click', () => this.toggleTheme());
+                document.getElementById('backup-btn').addEventListener('click', () => this.backup());
+                document.getElementById('restore-btn').addEventListener('click', () => {
+                    document.getElementById('restore-file').click();
+                });
+                document.getElementById('restore-file').addEventListener('change', (e) => this.restore(e));
+                document.getElementById('csv-export-btn').addEventListener('click', () => this.exportCSV());
+                document.getElementById('reset-btn').addEventListener('click', () => {
+                    if (confirm('정말로 모든 데이터를 삭제하시겠습니까?')) {
+                        this.reset();
+                    }
+                });
+
+                // Weight
+                document.getElementById('save-weight-btn').addEventListener('click', () => this.saveWeight());
+                document.getElementById('weight-date').valueAsDate = new Date();
+
+                // Stats
+                document.getElementById('stats-7d').addEventListener('click', () => {
+                    this.statsDays = 7;
+                    this.renderStats();
+                    document.getElementById('stats-7d').style.background = 'var(--primary)';
+                    document.getElementById('stats-7d').style.color = 'white';
+                    document.getElementById('stats-30d').style.background = 'var(--surface-2)';
+                    document.getElementById('stats-30d').style.color = 'var(--text-primary)';
+                });
+
+                document.getElementById('stats-30d').addEventListener('click', () => {
+                    this.statsDays = 30;
+                    this.renderStats();
+                    document.getElementById('stats-30d').style.background = 'var(--primary)';
+                    document.getElementById('stats-30d').style.color = 'white';
+                    document.getElementById('stats-7d').style.background = 'var(--surface-2)';
+                    document.getElementById('stats-7d').style.color = 'var(--text-primary)';
+                });
+
+                // Calendar
+                document.getElementById('prev-month').addEventListener('click', () => this.prevMonth());
+                document.getElementById('next-month').addEventListener('click', () => this.nextMonth());
+
+                // Modal close
+                document.getElementById('add-food-modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'add-food-modal') this.closeAddFoodModal();
+                });
+            }
+
+            setupTheme() {
+                const isDark = localStorage.getItem('theme') !== 'light';
+                if (!isDark) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    document.getElementById('theme-switch').classList.remove('active');
+                    document.getElementById('theme-toggle').textContent = '☀️';
+                } else {
+                    document.getElementById('theme-toggle').textContent = '🌙';
+                }
+            }
+
+            toggleTheme() {
+                const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+                if (isDark) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                    document.getElementById('theme-toggle').textContent = '☀️';
+                    document.getElementById('theme-switch').classList.remove('active');
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'dark');
+                    document.getElementById('theme-toggle').textContent = '🌙';
+                    document.getElementById('theme-switch').classList.add('active');
+                }
+            }
+
+            switchView(viewId) {
+                document.querySelectorAll('.app-content').forEach(v => v.classList.remove('active'));
+                document.getElementById(viewId).classList.add('active');
+
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`[data-view="${viewId}"]`).classList.add('active');
+
+                this.currentView = viewId;
+
+                if (viewId === 'goals-view') this.renderGoals();
+                if (viewId === 'calendar-view') this.renderCalendar();
+                if (viewId === 'stats-view') this.renderStats();
+                if (viewId === 'weight-view') this.renderWeights();
+                if (viewId === 'settings-view') this.renderSettings();
+            }
+
+            switchGoalsTab(tab) {
+                this.currentGoalsTab = tab;
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                event.target.classList.add('active');
+
+                document.getElementById('goals-today-content').style.display = tab === 'today' ? 'block' : 'none';
+                document.getElementById('goals-week-content').style.display = tab === 'week' ? 'block' : 'none';
+                document.getElementById('goals-month-content').style.display = tab === 'month' ? 'block' : 'none';
+
+                if (tab === 'week') this.renderWeeklyGoals();
+                if (tab === 'month') this.renderMonthlyGoals();
+            }
+
+            updateDate() {
+                const today = new Date();
+                const dateStr = today.toLocaleDateString('ko-KR', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    weekday: 'short'
+                });
+                document.getElementById('today-date').textContent = dateStr;
+            }
+
+            getTodaysMeals() {
+                const today = this.getLocalDateString();
+                return this.data.meals.filter(meal => meal.date === today);
+            }
+
+            getMealsForDate(dateStr) {
+                return this.data.meals.filter(meal => meal.date === dateStr);
+            }
+
+            calculateMacros(meals) {
+                return meals.reduce((acc, meal) => ({
+                    calories: acc.calories + meal.calories,
+                    carbs: acc.carbs + meal.carbs,
+                    protein: acc.protein + meal.protein,
+                    fat: acc.fat + meal.fat,
+                }), { calories: 0, carbs: 0, protein: 0, fat: 0 });
+            }
+
+            calculateTodaysMacros() {
+                return this.calculateMacros(this.getTodaysMeals());
+            }
+
+            updateMacroDisplay() {
+                const macros = this.calculateTodaysMacros();
+                const goals = this.data.goals;
+
+                const calPercent = Math.min(Math.round((macros.calories / goals.calories) * 100), 200);
+                document.getElementById('today-calories').textContent = Math.round(macros.calories);
+                document.getElementById('today-remaining-cal').textContent = Math.max(0, Math.round(goals.calories - macros.calories));
+                document.getElementById('today-goal').textContent = `/ ${goals.calories} kcal`;
+
+                this.updateMacroCard('carbs', macros.carbs, goals.carbs);
+                this.updateMacroCard('protein', macros.protein, goals.protein);
+                this.updateMacroCard('fat', macros.fat, goals.fat);
+                this.updateMacroCard('cal', macros.calories, goals.calories);
+            }
+
+            updateMacroCard(type, value, goal) {
+                const percent = Math.round((value / goal) * 100);
+                const progressEl = document.getElementById(`${type}-progress`);
+                const valueEl = document.getElementById(`${type}-value`);
+                const percentEl = document.getElementById(`${type}-percent`);
+
+                progressEl.style.width = Math.min(percent, 100) + '%';
+                percentEl.textContent = percent + '%';
+
+                if (type === 'cal') {
+                    valueEl.textContent = percent + '%';
+                    document.getElementById('cal-value-text').textContent = Math.round(value);
+                } else {
+                    valueEl.textContent = (Math.round(value * 10) / 10).toFixed(1) + 'g';
+                }
+
+                if (percent > 100) {
+                    progressEl.classList.add('danger');
+                    progressEl.classList.remove('warning');
+                } else if (percent > 90) {
+                    progressEl.classList.add('warning');
+                    progressEl.classList.remove('danger');
+                } else {
+                    progressEl.classList.remove('warning', 'danger');
+                }
+            }
+
+            openAddFoodModal() {
+                document.getElementById('add-food-modal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            closeAddFoodModal() {
+                document.getElementById('add-food-modal').classList.remove('active');
+                document.body.style.overflow = '';
+                this.clearFoodForm();
+            }
+
+            clearFoodForm() {
+                document.getElementById('food-name').value = '';
+                document.getElementById('food-calories').value = '';
+                document.getElementById('food-amount').value = '100';
+                document.getElementById('food-carbs').value = '';
+                document.getElementById('food-protein').value = '';
+                document.getElementById('food-fat').value = '';
+                document.getElementById('food-meal-type').value = 'lunch';
+                document.getElementById('food-memo').value = '';
+            }
+
+            addFood() {
+                // 로컬 날짜 사용 (시간대 버그 수정)
+                const today = this.getLocalDateString();
+                const meal = {
+                    id: Date.now(),
+                    date: today,
+                    name: document.getElementById('food-name').value,
+                    calories: parseFloat(document.getElementById('food-calories').value) || 0,
+                    carbs: parseFloat(document.getElementById('food-carbs').value) || 0,
+                    protein: parseFloat(document.getElementById('food-protein').value) || 0,
+                    fat: parseFloat(document.getElementById('food-fat').value) || 0,
+                    amount: parseFloat(document.getElementById('food-amount').value) || 100,
+                    mealType: document.getElementById('food-meal-type').value,
+                    memo: document.getElementById('food-memo').value,
+                    timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+                };
+
+                if (!meal.name || meal.calories === 0) {
+                    alert('음식명과 칼로리를 입력하세요.');
+                    return;
+                }
+
+                this.data.meals.push(meal);
+                this.saveData();
+                this.closeAddFoodModal();
+                this.render();
+            }
+
+            deleteMeal(id) {
+                this.data.meals = this.data.meals.filter(m => m.id !== id);
+                this.saveData();
+                this.render();
+            }
+
+            renderGoals() {
+                const macros = this.calculateTodaysMacros();
+                const goals = this.data.goals;
+                const calPercent = Math.round((macros.calories / goals.calories) * 100);
+                const angle = (calPercent / 100) * 360;
+
+                document.getElementById('cal-circle-fill').style.setProperty('--angle', angle + 'deg');
+                document.getElementById('cal-circle-value').textContent = Math.min(calPercent, 100) + '%';
+
+                let todayText = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 12px; color: var(--text-muted);">섭취</div>
+                            <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${Math.round(macros.calories)}</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 12px; color: var(--text-muted);">남은</div>
+                            <div style="font-size: 24px; font-weight: 700; color: var(--primary);">${Math.max(0, Math.round(goals.calories - macros.calories))}</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('goals-today-text').innerHTML = todayText;
+
+                this.renderMacroChart();
+
+                let macrosHtml = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">탄수화물</div>
+                            <div style="font-size: 16px; font-weight: 700; color: var(--primary);">${Math.round(macros.carbs)}/${goals.carbs}g</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">${Math.round((macros.carbs/goals.carbs)*100)}%</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">단백질</div>
+                            <div style="font-size: 16px; font-weight: 700; color: var(--primary);">${Math.round(macros.protein)}/${goals.protein}g</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">${Math.round((macros.protein/goals.protein)*100)}%</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">지방</div>
+                            <div style="font-size: 16px; font-weight: 700; color: var(--primary);">${Math.round(macros.fat)}/${goals.fat}g</div>
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">${Math.round((macros.fat/goals.fat)*100)}%</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('goals-macros').innerHTML = macrosHtml;
+            }
+
+            renderMacroChart() {
+                const macros = this.calculateTodaysMacros();
+                const ctx = document.getElementById('macroChart').getContext('2d');
+                
+                if (this.chartInstances.macro) {
+                    this.chartInstances.macro.destroy();
+                }
+
+                this.chartInstances.macro = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['탄수화물', '단백질', '지방'],
+                        datasets: [{
+                            data: [macros.carbs, macros.protein, macros.fat],
+                            backgroundColor: ['#3B82F6', '#10B981', '#F59E0B'],
+                            borderColor: '#1E293B',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#CBD5E1',
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderWeeklyGoals() {
+                const today = new Date();
+                const days = [];
+                let html = '';
+
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    const dateStr = this.getLocalDateString(date);
+                    const dayName = ['일', '월', '화', '수', '목', '금', '토'][date.getDay()];
+                    const meals = this.getMealsForDate(dateStr);
+                    const macros = this.calculateMacros(meals);
+                    const percent = Math.round((macros.calories / this.data.goals.calories) * 100);
+
+                    days.push({
+                        name: dayName,
+                        calories: macros.calories,
+                        percent: percent
+                    });
+
+                    html += `
+                        <div class="week-day">
+                            <div class="week-day-name">${dayName}</div>
+                            <div class="week-day-bar">
+                                <div class="week-day-fill" style="width: ${Math.min(percent, 100)}%"></div>
+                            </div>
+                            <div class="week-day-cal">${macros.calories}</div>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('weekly-report').innerHTML = html;
+
+                const labels = days.map(d => d.name);
+                const data = days.map(d => d.calories);
+
+                const ctx = document.getElementById('weekCaloriesChart').getContext('2d');
+                if (this.chartInstances.weekCal) {
+                    this.chartInstances.weekCal.destroy();
+                }
+
+                this.chartInstances.weekCal = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '칼로리',
+                            data: data,
+                            backgroundColor: '#3B82F6',
+                            borderColor: '#3B82F6',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: '#CBD5E1' },
+                                grid: { color: 'rgba(71, 85, 105, 0.2)' }
+                            },
+                            x: {
+                                ticks: { color: '#CBD5E1' },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderMonthlyGoals() {
+                const today = new Date();
+                const currentMonth = today.getMonth();
+                const currentYear = today.getFullYear();
+
+                let totalCalories = 0;
+                let maxCalories = 0;
+                let daysWithMeals = 0;
+                let daysAchieved = 0;
+                const dailyData = [];
+
+                for (let day = 1; day <= 31; day++) {
+                    const date = new Date(currentYear, currentMonth, day);
+                    if (date.getMonth() !== currentMonth) break;
+
+                    const dateStr = this.getLocalDateString(date);
+                    const meals = this.getMealsForDate(dateStr);
+                    const macros = this.calculateMacros(meals);
+
+                    if (macros.calories > 0) {
+                        daysWithMeals++;
+                        totalCalories += macros.calories;
+                        maxCalories = Math.max(maxCalories, macros.calories);
+                        if (macros.calories >= this.data.goals.calories * 0.9) {
+                            daysAchieved++;
+                        }
+                    }
+
+                    dailyData.push(macros.calories);
+                }
+
+                const avgCalories = daysWithMeals > 0 ? Math.round(totalCalories / daysWithMeals) : 0;
+
+                document.getElementById('monthly-avg-cal').textContent = avgCalories;
+                document.getElementById('monthly-max-cal').textContent = maxCalories;
+                document.getElementById('monthly-days').textContent = daysWithMeals;
+                document.getElementById('monthly-achieved').textContent = daysAchieved;
+
+                const labels = Array.from({length: dailyData.length}, (_, i) => (i + 1).toString());
+                const ctx = document.getElementById('monthlyChart').getContext('2d');
+                if (this.chartInstances.monthly) {
+                    this.chartInstances.monthly.destroy();
+                }
+
+                this.chartInstances.monthly = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '칼로리',
+                            data: dailyData,
+                            borderColor: '#3B82F6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#3B82F6'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: '#CBD5E1' },
+                                grid: { color: 'rgba(71, 85, 105, 0.2)' }
+                            },
+                            x: {
+                                ticks: { color: '#CBD5E1' },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            prevMonth() {
+                this.currentCalendarDate.setMonth(this.currentCalendarDate.getMonth() - 1);
+                this.renderCalendar();
+            }
+
+            nextMonth() {
+                this.currentCalendarDate.setMonth(this.currentCalendarDate.getMonth() + 1);
+                this.renderCalendar();
+            }
+
+            renderCalendar() {
+                const year = this.currentCalendarDate.getFullYear();
+                const month = this.currentCalendarDate.getMonth();
+                
+                const monthTitle = this.currentCalendarDate.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long' });
+                document.getElementById('calendar-month-title').textContent = monthTitle;
+
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                let html = '';
+
+                // 이전 달의 날짜는 표시 안 함 (달력 겹침 문제 해결)
+                for (let i = 0; i < firstDay; i++) {
+                    html += '<div style="visibility: hidden;"></div>';
+                }
+
+                const today = this.getLocalDateString();
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                    const meals = this.getMealsForDate(dateStr);
+                    const hasMeals = meals.length > 0;
+                    const isToday = dateStr === today;
+
+                    let classStr = 'calendar-day';
+                    if (isToday) classStr += ' today';
+                    if (hasMeals && !isToday) classStr += ' has-data';
+
+                    html += `
+                        <div class="${classStr}" onclick="app.selectCalendarDate('${dateStr}')">
+                            <div class="calendar-daynum">${day}</div>
+                            ${hasMeals ? '<div class="calendar-dot">●</div>' : ''}
+                        </div>
+                    `;
+                }
+
+                document.getElementById('calendar-grid').innerHTML = html;
+
+                const todayStr = today;
+                this.selectCalendarDate(todayStr);
+            }
+
+            selectCalendarDate(dateStr) {
+                const meals = this.getMealsForDate(dateStr);
+                const macros = this.calculateMacros(meals);
+                const date = new Date(dateStr);
+                const dateTitle = date.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+
+                const mealTypes = { breakfast: '아침', lunch: '점심', dinner: '저녁', snack: '간식' };
+                const grouped = {};
+
+                meals.forEach(meal => {
+                    if (!grouped[meal.mealType]) grouped[meal.mealType] = [];
+                    grouped[meal.mealType].push(meal);
+                });
+
+                let html = `<div class="card" style="margin-top: 20px;">
+                    <div style="margin-bottom: 12px;">
+                        <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">${dateTitle}</div>
+                        <div style="display: flex; gap: 16px;">
+                            <div><span style="font-size: 12px; color: var(--text-muted);">칼로리</span><br><span style="font-size: 20px; font-weight: 700; color: var(--primary);">${Math.round(macros.calories)}</span></div>
+                            <div><span style="font-size: 12px; color: var(--text-muted);">단백질</span><br><span style="font-size: 20px; font-weight: 700; color: var(--primary);">${Math.round(macros.protein)}g</span></div>
+                        </div>
+                    </div>
+                </div>`;
+
+                if (meals.length === 0) {
+                    html += '<div class="empty-state"><div class="empty-state-icon">📅</div><div class="empty-state-text">기록이 없습니다</div></div>';
+                } else {
+                    Object.entries(mealTypes).forEach(([key, label]) => {
+                        if (grouped[key]) {
+                            html += `<div class="section-title" style="margin-top: 12px;">${label}</div>`;
+                            grouped[key].forEach(meal => {
+                                html += `
+                                    <div class="meal-item">
+                                        <div class="meal-info">
+                                            <div class="meal-name">${meal.name}</div>
+                                            <div class="meal-detail">${meal.timestamp} • ${meal.amount}g</div>
+                                        </div>
+                                        <div class="meal-cal">${Math.round(meal.calories)}</div>
+                                    </div>
+                                `;
+                            });
+                        }
+                    });
+                }
+
+                document.getElementById('calendar-meals-container').innerHTML = html;
+            }
+
+            renderStats() {
+                const days = this.statsDays;
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - days);
+
+                const filteredMeals = this.data.meals.filter(meal => {
+                    const mealDate = new Date(meal.date);
+                    return mealDate >= startDate && mealDate <= endDate;
+                });
+
+                const dates = [];
+                const caloriesData = [];
+
+                for (let i = 0; i <= days; i++) {
+                    const date = new Date(startDate);
+                    date.setDate(date.getDate() + i);
+                    const dateStr = this.getLocalDateString(date);
+                    dates.push(date.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' }));
+
+                    const dayMeals = filteredMeals.filter(m => m.date === dateStr);
+                    const calories = dayMeals.reduce((sum, m) => sum + m.calories, 0);
+                    caloriesData.push(calories);
+                }
+
+                this.renderCaloriesChart(dates, caloriesData);
+
+                const avgCalories = Math.round(caloriesData.reduce((a, b) => a + b, 0) / caloriesData.length);
+                const avgProtein = (filteredMeals.reduce((sum, m) => sum + m.protein, 0) / Math.max(days, 1)).toFixed(1);
+                const avgCarbs = (filteredMeals.reduce((sum, m) => sum + m.carbs, 0) / Math.max(days, 1)).toFixed(1);
+                const avgFat = (filteredMeals.reduce((sum, m) => sum + m.fat, 0) / Math.max(days, 1)).toFixed(1);
+
+                document.getElementById('avg-calories').textContent = avgCalories;
+                document.getElementById('avg-protein').textContent = avgProtein + 'g';
+                document.getElementById('avg-carbs').textContent = avgCarbs + 'g';
+                document.getElementById('avg-fat').textContent = avgFat + 'g';
+            }
+
+            renderCaloriesChart(dates, caloriesData) {
+                const ctx = document.getElementById('caloriesChart').getContext('2d');
+                
+                if (this.chartInstances.calories) {
+                    this.chartInstances.calories.destroy();
+                }
+
+                this.chartInstances.calories = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [
+                            {
+                                label: '칼로리',
+                                data: caloriesData,
+                                borderColor: '#3B82F6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.3,
+                                fill: true,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#3B82F6',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2,
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#CBD5E1'
+                                },
+                                grid: {
+                                    color: 'rgba(71, 85, 105, 0.2)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#CBD5E1'
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            saveWeight() {
+                const date = document.getElementById('weight-date').value;
+                const weight = parseFloat(document.getElementById('weight-value').value);
+                const memo = document.getElementById('weight-memo').value;
+
+                if (!weight) {
+                    alert('체중을 입력하세요.');
+                    return;
+                }
+
+                const existing = this.data.weights.findIndex(w => w.date === date);
+                if (existing !== -1) {
+                    this.data.weights[existing] = { date, weight, memo };
+                } else {
+                    this.data.weights.push({ date, weight, memo });
+                }
+
+                this.data.weights.sort((a, b) => new Date(b.date) - new Date(a.date));
+                this.saveData();
+                document.getElementById('weight-value').value = '';
+                document.getElementById('weight-memo').value = '';
+                this.renderWeights();
+                this.renderWeightChart();
+            }
+
+            renderWeights() {
+                const container = document.getElementById('weights-container');
+
+                if (this.data.weights.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚖️</div><div class="empty-state-text">체중 기록이 없습니다</div></div>';
+                    return;
+                }
+
+                let html = '';
+                this.data.weights.forEach((w, idx) => {
+                    const change = idx < this.data.weights.length - 1 ? 
+                        (w.weight - this.data.weights[idx + 1].weight) : 0;
+                    const changeText = change > 0 ? `↑ +${change.toFixed(1)}` : change < 0 ? `↓ ${change.toFixed(1)}` : '';
+                    const changeColor = change > 0 ? 'var(--danger)' : change < 0 ? 'var(--success)' : '';
+
+                    html += `
+                        <div class="weight-item">
+                            <div>
+                                <div class="weight-date">${new Date(w.date).toLocaleDateString('ko-KR')}</div>
+                                <div class="weight-value">${w.weight}kg</div>
+                                ${w.memo ? `<div class="weight-date" style="margin-top: 4px; font-size: 11px;">${w.memo}</div>` : ''}
+                            </div>
+                            ${changeText ? `<div style="color: ${changeColor}; font-weight: 700; text-align: right;">${changeText} kg</div>` : ''}
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            }
+
+            renderWeightChart() {
+                if (this.data.weights.length < 2) return;
+
+                const sortedWeights = [...this.data.weights].sort((a, b) => new Date(a.date) - new Date(b.date));
+                const dates = sortedWeights.map(w => new Date(w.date).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' }));
+                const weights = sortedWeights.map(w => w.weight);
+
+                const ctx = document.getElementById('weightChart').getContext('2d');
+                
+                if (this.chartInstances.weight) {
+                    this.chartInstances.weight.destroy();
+                }
+
+                this.chartInstances.weight = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [{
+                            label: '체중',
+                            data: weights,
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#10B981',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                ticks: {
+                                    color: '#CBD5E1'
+                                },
+                                grid: {
+                                    color: 'rgba(71, 85, 105, 0.2)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#CBD5E1'
+                                },
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderSettings() {
+                document.getElementById('goal-calories').value = this.data.goals.calories;
+                document.getElementById('goal-carbs').value = this.data.goals.carbs;
+                document.getElementById('goal-protein').value = this.data.goals.protein;
+                document.getElementById('goal-fat').value = this.data.goals.fat;
+                document.getElementById('user-name').value = this.data.user.name;
+                document.getElementById('user-height').value = this.data.user.height;
+            }
+
+            saveGoals() {
+                this.data.goals = {
+                    calories: parseInt(document.getElementById('goal-calories').value) || 2000,
+                    carbs: parseInt(document.getElementById('goal-carbs').value) || 225,
+                    protein: parseInt(document.getElementById('goal-protein').value) || 140,
+                    fat: parseInt(document.getElementById('goal-fat').value) || 60,
+                };
+                this.saveData();
+                this.render();
+                alert('목표가 저장되었습니다.');
+            }
+
+            saveUser() {
+                this.data.user = {
+                    name: document.getElementById('user-name').value,
+                    height: parseInt(document.getElementById('user-height').value) || '',
+                };
+                this.saveData();
+                alert('사용자 정보가 저장되었습니다.');
+            }
+
+            backup() {
+                const dataStr = JSON.stringify(this.data, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nutrition-backup-${this.getLocalDateString()}.json`;
+                a.click();
+            }
+
+            restore(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const restored = JSON.parse(event.target.result);
+                        this.data = restored;
+                        this.saveData();
+                        alert('데이터가 복원되었습니다.');
+                        this.render();
+                    } catch (err) {
+                        alert('파일을 읽을 수 없습니다.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            exportCSV() {
+                let csv = '날짜,음식,칼로리,탄수화물,단백질,지방,식사시간,메모\n';
+                
+                this.data.meals.forEach(meal => {
+                    csv += `${meal.date},${meal.name},${meal.calories},${meal.carbs},${meal.protein},${meal.fat},${meal.mealType},${meal.memo}\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nutrition-data-${this.getLocalDateString()}.csv`;
+                a.click();
+            }
+
+            reset() {
+                this.data = {
+                    user: {
+                        name: '',
+                        height: '',
+                    },
+                    goals: {
+                        calories: 2000,
+                        carbs: 225,
+                        protein: 140,
+                        fat: 60,
+                    },
+                    meals: [],
+                    weights: [],
+                };
+                this.saveData();
+                this.render();
+                alert('모든 데이터가 삭제되었습니다.');
+            }
+
+            render() {
+                this.updateMacroDisplay();
+                this.renderMealsList();
+            }
+
+            renderMealsList() {
+                const meals = this.getTodaysMeals();
+                const mealTypes = { breakfast: '아침', lunch: '점심', dinner: '저녁', snack: '간식' };
+                const grouped = {};
+
+                meals.forEach(meal => {
+                    if (!grouped[meal.mealType]) grouped[meal.mealType] = [];
+                    grouped[meal.mealType].push(meal);
+                });
+
+                const container = document.getElementById('meals-container');
+                let html = '';
+
+                Object.entries(mealTypes).forEach(([key, label]) => {
+                    if (grouped[key]) {
+                        grouped[key].forEach(meal => {
+                            html += `
+                                <div class="meal-item">
+                                    <div class="meal-info">
+                                        <div class="meal-name">${meal.name}</div>
+                                        <div class="meal-detail">${meal.timestamp} • ${meal.amount}g</div>
+                                    </div>
+                                    <div class="meal-cal">${Math.round(meal.calories)}</div>
+                                    <button class="small-btn" onclick="app.deleteMeal(${meal.id})">🗑️</button>
+                                </div>
+                            `;
+                        });
+                    }
+                });
+
+                if (html === '') {
+                    html = '<div class="empty-state"><div class="empty-state-icon">🥗</div><div class="empty-state-text">오늘 기록된 식단이 없습니다</div><div class="empty-state-hint">아래 버튼으로 음식을 추가하세요</div></div>';
+                }
+
+                container.innerHTML = html;
+            }
+        }
+
+        const app = new NutritionApp();
+    </script>
+</body>
+</html>
