@@ -497,6 +497,11 @@
             color: var(--text-secondary);
         }
 
+        /* ✅ 모달 안의 레이블은 더 밝게 */
+        .modal-content .form-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
         .form-input, .form-select {
             width: 100%;
             padding: 12px;
@@ -509,6 +514,13 @@
             transition: all 150ms ease-out;
             -webkit-appearance: none;
             appearance: none;
+        }
+
+        /* ✅ 모달 안의 입력 요소는 더 밝게 */
+        .modal-content .form-input,
+        .modal-content .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
         }
 
         .form-input:focus, .form-select:focus {
@@ -567,6 +579,12 @@
             border: 0.5px solid var(--border-color);
         }
 
+        /* ✅ 모달 안의 secondary 버튼은 더 밝게 */
+        .modal-content .button-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
         .button-secondary:active {
             background: var(--border-color);
         }
@@ -619,12 +637,12 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.95);  /* ✅ 더 어두운 배경 */
             z-index: 2000;
             padding: 0;
             padding-bottom: var(--safe-bottom);
-            justify-content: flex-end;
-            align-items: flex-end;
+            justify-content: center;  /* ✅ 가운데 정렬 */
+            align-items: center;  /* ✅ 가운데 정렬 */
             animation: fadeIn 200ms;
         }
 
@@ -643,24 +661,28 @@
 
         .modal-content {
             background: var(--surface-1);
-            width: 100%;
-            max-height: 90vh;
+            width: 90%;  /* ✅ 최대 너비 제한 */
+            max-width: 500px;  /* ✅ 데스크톱 대응 */
+            max-height: 85vh;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            border-radius: 24px 24px 0 0;
+            border-radius: 24px;  /* ✅ 모든 모서리 둥글게 */
             padding: 24px 20px;
-            animation: slideUp 300ms ease-out;
+            animation: slideDown 300ms ease-out;  /* ✅ 위에서 내려오는 애니메이션 */
             padding-left: calc(20px + var(--safe-left));
             padding-right: calc(20px + var(--safe-right));
-            border-top: 0.5px solid var(--border-color);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);  /* ✅ 그림자 추가 */
         }
 
-        @keyframes slideUp {
+        @keyframes slideDown {
             from {
-                transform: translateY(100%);
+                transform: translateY(-30px);
+                opacity: 0;
             }
             to {
                 transform: translateY(0);
+                opacity: 1;
             }
         }
 
@@ -676,6 +698,8 @@
             font-size: 22px;
             font-weight: 700;
             margin-bottom: 20px;
+            color: var(--text-primary);  /* ✅ 명시적으로 밝은 텍스트 */
+            text-align: center;  /* ✅ 가운데 정렬 */
         }
 
         .modal-close {
@@ -2461,6 +2485,7 @@
                 const meal = {
                     id: Date.now(),
                     foodId: foodId,
+                    name: food.name,  // ✅ name 저장 추가!
                     date: selectedDate,
                     mealType: mealType,
                     quantity: gramValue,
@@ -3146,8 +3171,7 @@
                     categorySelect.appendChild(option);
                 });
 
-                // 최근 음식 표시
-                this.renderRecentFoodsSheet();
+                // ❌ 최근 음식은 더 이상 표시하지 않음 (V4.5.5에서 폐기)
 
                 // 전체 음식 표시
                 this.displayFoodsSheet('', '', 'recent');
@@ -3163,28 +3187,7 @@
                 sheet.classList.remove('active');
             }
 
-            renderRecentFoodsSheet() {
-                const recentFoodsGrid = document.getElementById('recent-foods-grid');
-                const recent = this.getRecentFoodsV4(5);
-                console.log('⏰ 최근 음식:', recent);
-
-                if (recent.length === 0) {
-                    recentFoodsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">최근 음식 없음</div>';
-                    return;
-                }
-
-                recentFoodsGrid.innerHTML = recent.map(food => {
-                    const serving = food.serving || { quantity: 1, unit: 'g' };
-                    return `
-                    <div class="recent-food-card" onclick="app.selectFoodFromSheet('${food.id}')">
-                        <div>${food.name || '(이름 없음)'}</div>
-                        <div style="font-size: 10px; color: var(--text-muted);">${serving.quantity || 1}${serving.unit || 'g'}</div>
-                    </div>
-                `;
-                }).join('');
-                
-                console.log('✅ 최근 음식 렌더링 완료');
-            }
+            // ❌ renderRecentFoodsSheet는 제거됨 (V4.5.5)
 
             displayFoodsSheet(searchQuery = '', category = '', sortBy = 'recent') {
                 console.log('🔍 음식 검색:', { searchQuery, category, sortBy });
@@ -3591,7 +3594,7 @@
                 this.saveData();
 
                 // 성공 알림
-                alert(`✅ "${foodName}"이(가) 음식DB에 추가되었습니다!`);
+                alert(`✅ "${foodName}"이(가) 음식DB에 추가되었습니다!\n\n💡 팁: 음식탭에서 음식을 선택하면 식단에 추가할 수 있습니다.`);
 
                 // 모달 닫기
                 this.closeNewFoodModal();
@@ -3678,72 +3681,7 @@
                 document.getElementById('food-add-favorite').checked = false;
             }
 
-            renderFavoriteSelect() {
-                const select = document.getElementById('food-favorite');
-                select.innerHTML = '<option value="">-- 직접 입력 --</option>';
-                
-                // V3 favorites 호환성 (마이그레이션된 데이터)
-                if (this.data.favorites && Array.isArray(this.data.favorites)) {
-                    this.data.favorites.forEach((fav, idx) => {
-                        const refAmount = fav.referenceAmount || 100;
-                        const option = document.createElement('option');
-                        option.value = `v3_${idx}`;
-                        option.textContent = `${fav.name} (기준${refAmount}g, ${fav.calories || 0}kcal)`;
-                        select.appendChild(option);
-                    });
-                }
-
-                // V4 foods DB에서 favorite=true인 것들 (새로 등록한 음식)
-                this.data.foods.forEach((food, idx) => {
-                    if (food.favorite) {
-                        const serving = food.serving || { quantity: 1, unit: 'g', grams: 100 };
-                        const nutrition = food.nutrition || { calories: 0 };
-                        const option = document.createElement('option');
-                        option.value = `v4_${idx}`;
-                        option.textContent = `${food.name} (${serving.quantity}${serving.unit}, ${nutrition.calories || 0}kcal)`;
-                        select.appendChild(option);
-                    }
-                });
-            }
-
-            selectFavorite(e) {
-                const value = e.target.value;
-                if (value === '') {
-                    this.clearFoodForm();
-                    return;
-                }
-
-                // V3 방식
-                if (value.startsWith('v3_')) {
-                    const idx = parseInt(value.split('_')[1]);
-                    const fav = this.data.favorites[idx];
-                    if (fav) {
-                        document.getElementById('food-name').value = fav.name || '';
-                        document.getElementById('food-calories').value = fav.calories || 0;
-                        document.getElementById('food-carbs').value = fav.carbs || 0;
-                        document.getElementById('food-protein').value = fav.protein || 0;
-                        document.getElementById('food-fat').value = fav.fat || 0;
-                        document.getElementById('food-reference-amount').value = fav.referenceAmount || 100;
-                        document.getElementById('food-amount').value = fav.referenceAmount || 100;
-                    }
-                }
-                // V4 방식
-                else if (value.startsWith('v4_')) {
-                    const idx = parseInt(value.split('_')[1]);
-                    const food = this.data.foods[idx];
-                    if (food) {
-                        const serving = food.serving || { quantity: 1, unit: 'g', grams: 100 };
-                        const nutrition = food.nutrition || { calories: 0, carbs: 0, protein: 0, fat: 0 };
-                        document.getElementById('food-name').value = food.name || '';
-                        document.getElementById('food-calories').value = nutrition.calories || 0;
-                        document.getElementById('food-carbs').value = nutrition.carbs || 0;
-                        document.getElementById('food-protein').value = nutrition.protein || 0;
-                        document.getElementById('food-fat').value = nutrition.fat || 0;
-                        document.getElementById('food-reference-amount').value = serving.grams || 100;
-                        document.getElementById('food-amount').value = serving.quantity || 1;
-                    }
-                }
-            }
+            // ❌ renderFavoriteSelect & selectFavorite는 제거됨 (V4.5.5에서 폐기)
 
             addFood() {
                 console.log('✅ addFood() 호출됨!');
@@ -3758,7 +3696,7 @@
                 const nameEl = document.getElementById('food-name');
                 const mealTypeEl = document.getElementById('food-meal-type');
                 const memoEl = document.getElementById('food-memo');
-                const addFavoriteEl = document.getElementById('food-add-favorite');
+                // ❌ addFavoriteEl는 제거됨 (V4.5.5에서 폐기)
 
                 console.log('폼 요소 로드:', { foodDateEl, referenceAmountEl, amountEl, nameEl });
 
@@ -3796,21 +3734,7 @@
                     return;
                 }
 
-                // 자주 먹는 음식에 추가 (음식 기준정보만 저장, 섭취량은 제외)
-                if (addFavoriteEl?.checked) {
-                    const existingIdx = this.data.favorites.findIndex(f => f.name === meal.name);
-                    if (existingIdx === -1) {
-                        this.data.favorites.push({
-                            name: meal.name,
-                            referenceAmount: meal.referenceAmount,
-                            calories: meal.calories,
-                            carbs: meal.carbs,
-                            protein: meal.protein,
-                            fat: meal.fat,
-                            // amount는 저장하지 않음 - 매번 사용자가 입력하는 방식
-                        });
-                    }
-                }
+                // ❌ 자주 먹는 음식 추가는 제거됨 (V4.5.5에서 폐기)
 
                 this.data.meals.push(meal);
                 this.saveData();
@@ -5285,7 +5209,7 @@
 
             render() {
                 this.updateMacroDisplay();
-                this.renderRecentFoods();
+                // ❌ renderRecentFoods 호출은 제거됨 (V4.5.5)
                 this.renderMealsList();
             }
 
